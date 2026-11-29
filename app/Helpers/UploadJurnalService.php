@@ -259,20 +259,17 @@ class UploadJurnalService
          * Nanti bisa disesuaikan dengan format kode jurnal Anda.
          */
         $prefix = 'JKK-' . date('Ym');
+        $last = DB::table('jurnal_header')
+            ->where('kode_jurnal', 'like', $prefix . '-%')
+            ->orderByRaw("CAST(SUBSTRING_INDEX(kode_jurnal, '-', -1) AS UNSIGNED) DESC")
+            ->value('kode_jurnal');
+        $urut = $last
+            ? intval(substr($last, strrpos($last, '-') + 1)) + 1
+            : 1;
 
-        $last = JurnalHeader::query()
-            ->where('kode_jurnal', 'like', $prefix . '%')
-            ->orderByDesc('id')
-            ->first();
+        $kode = $prefix . '-' . str_pad($urut, 3, '0', STR_PAD_LEFT);
 
-        if (!$last) {
-            return $prefix . '-001';
-        }
-
-        $lastNumber = (int) substr($last->kode_jurnal, -3);
-        $nextNumber = $lastNumber + 1;
-
-        return $prefix . '-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+        return $kode;
     }
 
     
