@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class UploadJurnalService
 {
@@ -37,7 +38,17 @@ class UploadJurnalService
             DB::commit();
 
             return true;
+        } catch (QueryException $e) {
+            Log::error('SQL ERROR IMPORT JURNAL', [
+                'sqlstate' => $e->errorInfo[0] ?? null,
+                'mysql_errno' => $e->errorInfo[1] ?? null,
+                'mysql_message' => $e->errorInfo[2] ?? null,
+                'message' => $e->getMessage(),
+                'sql' => $e->getSql(),
+                'bindings' => $e->getBindings(),
+            ]);
 
+            throw new Exception('Import gagal karena constraint database.', 400);
         } catch (\Throwable $e) {
             DB::rollBack();
             throw new Exception($e->getMessage(), $e->getCode() ?: 500);
