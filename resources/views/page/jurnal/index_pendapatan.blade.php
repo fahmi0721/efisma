@@ -69,14 +69,17 @@
                             </select>
                         </div>
                         @endif
-                        <div class="col-md-2">
+                        <div class="col-md-3">
                             <div class='btn-group'>
                                 <button id="btnFilter" class="btn btn-primary mt-2">
                                     <i class="fas fa-filter"></i> Filter
                                 </button>
                                 <button id="btnReset" class="btn btn-secondary mt-2">
                                 <i class="fas fa-undo"></i> Reset
-                            </button>
+                                </button>
+                                <button id="btnExport" class="btn btn-success mt-2">
+                                <i class="fas fa-file-excel"></i> Export
+                                </button>
                             </div>
                         </div>
                         
@@ -422,6 +425,52 @@ function detail_transaksi(id){
         }
     });    
 }
+
+$("#btnExport").on("click", function(e){
+    e.preventDefault();
+    let from = $('#filter_from').val();
+    let to = $('#filter_to').val();
+
+    // Validasi tanggal wajib terisi
+    if (!from || !to) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Perhatian!',
+            text: 'Tanggal awal dan tanggal akhir wajib diisi.',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+
+    // Validasi rentang tanggal
+    if (from > to) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Perhatian!',
+            text: 'Tanggal awal tidak boleh melebihi tanggal akhir.',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+
+
+    @if(auth()->user()->level == 'entitas')
+        let entitas_id = @json(auth()->user()->entitas_id);
+    @else
+        let entitas_id = $('#filter_entitas').val();
+    @endif
+
+    let params = new URLSearchParams({
+        from: from,
+        to: to,
+        entitas_id: entitas_id
+    });
+    window.open(
+        "{{ route('jurnal.pendapatan.export') }}?" + params.toString(),
+        "_blank"
+    );
+    
+})
 @endcanAccess
 @canAccess('pendapatan.delete')
 function hapusData(id) {
