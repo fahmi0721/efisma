@@ -223,6 +223,7 @@ Route::group(['middleware' => ['auth','entitas_scope']], function () {
 use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\UploadJurnalController;
 use App\Http\Controllers\UploadJurnalJPController;
+use App\Http\Controllers\ExportJurnalController;
 Route::group(['middleware' => ['auth','entitas_scope']], function () {
     Route::prefix('jurnal')->group(function() {
         Route::get('/partner/customer', [JurnalController::class, 'partner'])->name('jurnal.partner.customer')->defaults('jenis', 'customer');
@@ -240,6 +241,7 @@ Route::group(['middleware' => ['auth','entitas_scope']], function () {
 
 
         Route::get('/pendapatan', [JurnalController::class, 'index'])->name('jurnal.pendapatan')->defaults('jenis', 'JP')->middleware('permission:pendapatan.view');
+        Route::get('/pendapatan/export', [ExportJurnalController::class, 'index'])->name('jurnal.pendapatan.export')->defaults('jenis', 'JP')->middleware('permission:pendapatan.view');
         Route::get('/pendapatan/rincian_deposito', [JurnalController::class, 'rincian_deposito'])->name('jurnal.pendapatan.deposito')->defaults('jenis', 'JP')->middleware('permission:pendapatan.view');
         Route::get('/pendapatan/create', [JurnalController::class, 'create'])->name('jurnal.pendapatan.create')->defaults('jenis', 'JP')->middleware('permission:pendapatan.create');
         Route::post('/pendapatan/store', [JurnalController::class, 'store'])->name('jurnal.pendapatan.save')->defaults('jenis', 'JP')->middleware('permission:pendapatan.create');
