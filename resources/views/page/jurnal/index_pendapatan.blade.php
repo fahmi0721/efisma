@@ -140,20 +140,30 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div class="row mb-3">
+                <div class="row mb-3 g-3 align-items-end">
                     @if(auth()->user()->level != "entitas")
-                    <div class="col-md-4">
-                        <label>Entitas</label>
-                        <select id="filterEntitas" class="form-select filterEntitas select2">
-                            <option value="">-- Pilih Entitas --</option>
-                        </select>
-                    </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Entitas</label>
+                            <select id="filterEntitas" 
+                                    class="form-select filterEntitas select2">
+                                <option value="">-- Pilih Entitas --</option>
+                            </select>
+                        </div>
                     @endif
+
                     <div class="col-md-4">
-                        <label>Customer</label>
-                        <select id="filterCustomer" class="form-select filterCustomer select2">
+                        <label class="form-label">Customer</label>
+                        <select id="filterCustomer" 
+                                class="form-select filterCustomer select2">
                             <option value="">-- Pilih Customer --</option>
                         </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="button" id="btnExportDeposit" 
+                                class="btn btn-success">
+                            <i class="fas fa-file-excel"></i> Export
+                        </button>
                     </div>
 
                 </div>
@@ -425,6 +435,26 @@ function detail_transaksi(id){
         }
     });    
 }
+
+$("#btnExportDeposit").on("click", function(e){
+    e.preventDefault();
+    let partner = $('#filterCustomer').val();
+    @if(auth()->user()->level == 'entitas')
+        let entitas_id = @json(auth()->user()->entitas_id);
+    @else
+        let entitas_id = $('#filterEntitas').val();
+    @endif
+
+    let params = new URLSearchParams({
+        partner: partner,
+        entitas_id: entitas_id
+    });
+    window.open(
+        "{{ route('jurnal.pendapatan.deposito.export') }}?" + params.toString(),
+        "_blank"
+    );
+    
+})
 
 $("#btnExport").on("click", function(e){
     e.preventDefault();
